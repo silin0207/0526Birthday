@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>生日快乐 · 小羊</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Noto+Serif+SC:wght@300;400&family=DM+Sans:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:         #FAF8F3;
+  --surface:    #FFFFFF;
+  --ink:        #1A1A1A;
+  --ink-thin:   1.4px;
+  --border:     #EAE6DF;
+  --muted:      #B8B0A6;
+  --text:       #2C2420;
+  --text-soft:  #7A736C;
+
+  /* Morandi bright-light palette */
+  --m-rose:     #F2B8BC;
+  --m-peach:    #F5CEAD;
+  --m-butter:   #F5E6A3;
+  --m-sage:     #BDD9C0;
+  --m-sky:      #B8D8E8;
+  --m-lavender: #D4C4E8;
+  --m-mauve:    #E8C8D4;
+  --m-mint:     #C0E4DC;
+  --m-apricot:  #F8D4B0;
+  --m-lilac:    #DCCCE8;
+
+  /* candle fill per digit */
+  --cd0: #F2B8BC; --cd1: #F5CEAD; --cd2: #F5E6A3; --cd3: #BDD9C0; --cd4: #B8D8E8;
+  --cd5: #D4C4E8; --cd6: #E8C8D4; --cd7: #C0E4DC; --cd8: #F8D4B0; --cd9: #DCCCE8;
+}
+
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+
+body{
+  font-family:'DM Sans',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* grain */
+body::after{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:999;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+  opacity:.5;
+}
+
+/* soft color blobs */
+.blob{
+  position:fixed;pointer-events:none;border-radius:50%;filter:blur(80px);
+  animation:blobDrift 22s ease-in-out infinite alternate;
+}
+.blob1{width:420px;height:420px;background:rgba(242,184,188,0.18);top:-80px;right:-80px;}
+.blob2{width:380px;height:380px;background:rgba(189,217,192,0.16);bottom:-100px;left:-80px;animation-duration:28s;animation-direction:alternate-reverse;}
+.blob3{width:300px;height:300px;background:rgba(184,216,232,0.14);top:40%;left:60%;animation-duration:19s;}
+@keyframes blobDrift{
+  from{transform:translate(0,0) scale(1);}
+  to{transform:translate(24px,18px) scale(1.06);}
+}
+
+/* floating dots */
+.fdot{
+  position:fixed;border-radius:50%;pointer-events:none;z-index:1;
+  animation:fdotRise linear infinite;opacity:0;
+}
+@keyframes fdotRise{
+  0%{transform:translateY(100vh);opacity:0;}
+  5%{opacity:1;}95%{opacity:.7;}
+  100%{transform:translateY(-60px);opacity:0;}
+}
+
+/* ── HEADER ── */
+header{
+  position:relative;z-index:10;
+  text-align:center;
+  padding:64px 24px 40px;
+  animation:fadeUp 1.1s cubic-bezier(.16,1,.3,1) both;
+}
+.eyebrow{
+  font-size:.62rem;letter-spacing:.4em;text-transform:uppercase;
+  color:var(--muted);margin-bottom:24px;
+}
+.header-line{
+  font-family:'Noto Serif SC',serif;font-weight:300;
+  font-size:clamp(.9rem,2.5vw,1.1rem);
+  color:var(--text-soft);line-height:2.2;letter-spacing:.12em;
+}
+.name-display{
+  font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;
+  font-size:clamp(4.5rem,15vw,9rem);
+  line-height:.9;letter-spacing:-.02em;
+  color:var(--text);display:block;
+  margin:14px 0 18px;
+  animation:nameIn 1.5s cubic-bezier(.16,1,.3,1) .25s both;
+}
+@keyframes nameIn{
+  from{opacity:0;transform:translateY(28px);}
+  to{opacity:1;transform:translateY(0);}
+}
+.rule{width:48px;height:1px;background:var(--border);margin:20px auto;}
+
+/* ── STAGE ── */
+.stage{
+  position:relative;z-index:10;
+  display:flex;flex-direction:column;align-items:center;
+  padding:0 24px 48px;
+}
+
+/* ── DANMAKU ── */
+.danmaku-track{
+  width:100%;max-width:560px;height:64px;
+  position:relative;overflow:hidden;margin-bottom:12px;pointer-events:none;
+}
+.d-pill{
+  position:absolute;white-space:nowrap;
+  background:rgba(255,255,255,.72);backdrop-filter:blur(10px);
+  border:1px solid var(--border);border-radius:40px;
+  padding:5px 16px;font-size:.76rem;font-weight:300;
+  letter-spacing:.05em;color:var(--text-soft);
+  animation:pillMove linear forwards;
+}
+@keyframes pillMove{from{right:-340px;}to{right:106%;}}
+
+/* ── CAKE CANVAS ── */
+.cake-wrap{display:flex;flex-direction:column;align-items:center;}
+
+.cake-canvas{
+  width:300px;height:340px;
+  cursor:ew-resize;user-select:none;-webkit-user-select:none;
+}
+
+/* frame-by-frame bob */
+.cake-main{
+  transform-origin:150px 240px;
+  animation:cakeBob steps(4,end) 1.8s infinite;
+}
+@keyframes cakeBob{
+  0%  {transform:translateY(0);}
+  25% {transform:translateY(-4px);}
+  50% {transform:translateY(-1px);}
+  75% {transform:translateY(-5px);}
+}
+
+/* flame */
+.flame-g{
+  transform-origin:center 62px;
+  animation:flameWave steps(4,end) .42s infinite;
+}
+@keyframes flameWave{
+  0%  {transform:scaleX(1)   scaleY(1)   rotate(0deg);}
+  25% {transform:scaleX(.8)  scaleY(1.2) rotate(-4deg);}
+  50% {transform:scaleX(1.1) scaleY(.88) rotate(3deg);}
+  75% {transform:scaleX(.9)  scaleY(1.1) rotate(-2deg);}
+}
+.flame-g.off{display:none;}
+
+/* smoke */
+.smoke-g{opacity:0;animation:smokeUp 1.6s ease-out forwards;}
+@keyframes smokeUp{
+  0%  {opacity:.55;transform:translateY(0) scaleX(1);}
+  100%{opacity:0;  transform:translateY(-22px) scaleX(1.8);}
+}
+
+.hint{
+  font-size:.6rem;letter-spacing:.28em;text-transform:uppercase;
+  color:var(--muted);margin-top:6px;margin-bottom:4px;
+  animation:hintPulse steps(2,end) 2.2s infinite;
+}
+@keyframes hintPulse{0%,100%{opacity:.35;}50%{opacity:.9;}}
+
+/* ── PROGRESS ── */
+.prog{display:flex;align-items:center;gap:0;margin:18px 0 26px;}
+.pd{width:7px;height:7px;border-radius:50%;background:var(--border);transition:all .5s cubic-bezier(.34,1.56,.64,1);}
+.pl{width:30px;height:1px;background:var(--border);transition:background .4s;}
+.pd.active{background:var(--m-rose);transform:scale(1.5);}
+.pd.done{background:var(--m-sage);}
+.pl.done{background:var(--m-sage);}
+
+/* ── PANEL ── */
+.panel{
+  width:100%;max-width:380px;
+  background:var(--surface);
+  border:1px solid var(--border);border-radius:22px;
+  padding:26px 22px;
+  animation:panelRise .7s cubic-bezier(.16,1,.3,1) .5s both;
+}
+@keyframes panelRise{from{opacity:0;transform:translateY(28px);}to{opacity:1;transform:translateY(0);}}
+.panel-lbl{
+  font-size:.6rem;letter-spacing:.32em;text-transform:uppercase;
+  color:var(--muted);text-align:center;margin-bottom:20px;
+}
+
+.digit-row{display:flex;justify-content:center;gap:22px;margin-bottom:20px;}
+.digit-col{display:flex;flex-direction:column;align-items:center;gap:8px;}
+.col-lbl{font-size:.58rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);}
+.dg-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;}
+
+.dg-btn{
+  width:36px;height:36px;border-radius:10px;
+  border:1.5px solid var(--border);
+  background:var(--bg);
+  font-family:'Cormorant Garamond',serif;font-size:1.1rem;
+  color:var(--text-soft);cursor:pointer;
+  transition:all .18s cubic-bezier(.34,1.56,.64,1);
+  display:flex;align-items:center;justify-content:center;
+}
+.dg-btn:hover{border-color:var(--m-rose);color:var(--text);transform:scale(1.1);}
+.dg-btn.sel{
+  background:var(--m-rose);border-color:var(--m-rose);
+  color:var(--text);transform:scale(1.14);
+  box-shadow:0 4px 14px rgba(242,184,188,.45);
+}
+
+.act-btn{
+  width:100%;padding:13px;border-radius:12px;
+  border:1.5px solid var(--ink);
+  background:var(--ink);color:var(--surface);
+  font-family:'Noto Serif SC',serif;font-weight:300;
+  font-size:.85rem;letter-spacing:.22em;cursor:pointer;
+  transition:all .22s;
+}
+.act-btn:hover:not(:disabled){
+  background:transparent;color:var(--ink);
+  transform:translateY(-1px);
+  box-shadow:0 8px 24px rgba(26,26,26,.1);
+}
+.act-btn:disabled{background:var(--border);border-color:var(--border);color:var(--muted);cursor:not-allowed;}
+
+/* ── OVERLAY ── */
+.overlay{
+  position:fixed;inset:0;z-index:200;
+  background:rgba(250,248,243,.88);
+  backdrop-filter:blur(18px) saturate(1.2);
+  -webkit-backdrop-filter:blur(18px) saturate(1.2);
+  display:flex;align-items:center;justify-content:center;
+  animation:ovIn .35s ease both;
+}
+.overlay.hidden{display:none;}
+@keyframes ovIn{from{opacity:0;}to{opacity:1;}}
+
+.modal{
+  background:var(--surface);border:1px solid var(--border);border-radius:26px;
+  padding:44px 38px;max-width:340px;width:92%;text-align:center;
+  animation:modalIn .55s cubic-bezier(.16,1,.3,1);
+  position:relative;overflow:hidden;
+}
+/* subtle color top bar */
+.modal::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,var(--m-rose),var(--m-peach),var(--m-butter),var(--m-sage));
+}
+@keyframes modalIn{from{opacity:0;transform:scale(.88) translateY(16px);}to{opacity:1;transform:scale(1) translateY(0);}}
+
+.modal-icon{
+  width:48px;height:48px;border-radius:50%;
+  border:1.5px solid var(--border);
+  margin:0 auto 20px;
+  display:flex;align-items:center;justify-content:center;
+}
+.modal-title{
+  font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;
+  font-size:1.85rem;color:var(--text);margin-bottom:10px;letter-spacing:.02em;
+}
+.modal-rule{width:28px;height:1px;background:var(--border);margin:0 auto 18px;}
+.modal-body{
+  font-size:.83rem;font-weight:300;color:var(--text-soft);
+  line-height:1.95;letter-spacing:.04em;margin-bottom:24px;
+}
+.modal-input{
+  width:100%;background:var(--bg);border:1px solid var(--border);border-radius:10px;
+  padding:11px 14px;font-family:'DM Sans',sans-serif;font-size:.83rem;font-weight:300;
+  color:var(--text);resize:none;outline:none;margin-bottom:18px;
+  transition:border-color .2s;letter-spacing:.04em;
+}
+.modal-input:focus{border-color:var(--m-sage);}
+.modal-btn{
+  width:100%;padding:13px;border-radius:10px;
+  border:1.5px solid var(--ink);background:var(--ink);color:var(--surface);
+  font-family:'Noto Serif SC',serif;font-weight:300;
+  font-size:.83rem;letter-spacing:.25em;cursor:pointer;transition:all .22s;
+}
+.modal-btn:hover{background:transparent;color:var(--ink);}
+
+/* blow step dots */
+.blow-dots{display:flex;gap:10px;justify-content:center;margin-bottom:22px;}
+.bdot{
+  width:9px;height:9px;border-radius:50%;
+  animation:bdotPop steps(2,end) .65s infinite;
+}
+.bdot:nth-child(1){background:var(--m-rose);animation-delay:0s;}
+.bdot:nth-child(2){background:var(--m-sage);animation-delay:.22s;}
+.bdot:nth-child(3){background:var(--m-sky); animation-delay:.44s;}
+@keyframes bdotPop{
+  0%{transform:scale(1);opacity:.5;}
+  50%{transform:scale(1.6);opacity:1;}
+  100%{transform:scale(1);opacity:.5;}
+}
+
+/* celebrate ring */
+.cel-ring{
+  width:56px;height:56px;border-radius:50%;
+  border:1.5px solid var(--m-rose);
+  margin:0 auto 22px;
+  display:flex;align-items:center;justify-content:center;
+  animation:celRing steps(4,end) .9s infinite;
+}
+@keyframes celRing{
+  0%  {border-color:var(--m-rose);  transform:scale(1);}
+  25% {border-color:var(--m-sage);  transform:scale(1.1);}
+  50% {border-color:var(--m-butter);transform:scale(1.05);}
+  75% {border-color:var(--m-sky);   transform:scale(1.12);}
+}
+
+/* ── CONFETTI ── */
+.conf-wrap{position:fixed;inset:0;z-index:300;pointer-events:none;overflow:hidden;}
+.conf-wrap.hidden{display:none;}
+.cp{position:absolute;top:-14px;animation:cpFall linear forwards;}
+@keyframes cpFall{
+  0%{transform:translateY(0) rotate(0deg);opacity:1;}
+  85%{opacity:1;}
+  100%{transform:translateY(108vh) rotate(600deg);opacity:0;}
+}
+
+/* ── MESSAGES ── */
+.msg-section{
+  position:relative;z-index:10;max-width:460px;width:100%;
+  margin:0 auto 80px;padding:0 24px;
+  animation:fadeUp 1s 1s both;
+}
+.sec-lbl{
+  font-size:.6rem;letter-spacing:.35em;text-transform:uppercase;
+  color:var(--muted);text-align:center;margin-bottom:18px;
+}
+.msg-form{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:18px;padding:22px;
+}
+.msg-name,.msg-txt{
+  width:100%;background:var(--bg);border:1px solid var(--border);
+  border-radius:9px;padding:10px 14px;
+  font-family:'DM Sans',sans-serif;font-size:.82rem;font-weight:300;
+  color:var(--text);outline:none;transition:border-color .2s;
+  letter-spacing:.04em;
+}
+.msg-name{margin-bottom:9px;}
+.msg-txt{resize:none;height:72px;margin-bottom:11px;}
+.msg-name:focus,.msg-txt:focus{border-color:var(--m-rose);}
+.msg-send{
+  width:100%;padding:11px;border-radius:9px;
+  border:1.5px solid var(--border);background:transparent;
+  color:var(--text-soft);font-family:'Noto Serif SC',serif;
+  font-weight:300;font-size:.8rem;letter-spacing:.2em;cursor:pointer;transition:all .22s;
+}
+.msg-send:hover{background:var(--ink);color:var(--surface);border-color:var(--ink);}
+.msg-list{margin-top:14px;display:flex;flex-direction:column;gap:9px;}
+.msg-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:12px;padding:13px 16px;
+  animation:fadeUp .4s cubic-bezier(.16,1,.3,1);
+}
+.msg-card-name{font-size:.64rem;letter-spacing:.2em;text-transform:uppercase;color:var(--m-rose);margin-bottom:4px;}
+.msg-card-body{font-size:.83rem;font-weight:300;color:var(--text-soft);line-height:1.75;letter-spacing:.03em;}
+
+/* ── MUSIC ── */
+.music-btn{
+  position:fixed;top:22px;right:22px;z-index:400;
+  width:40px;height:40px;border-radius:50%;
+  border:1px solid var(--border);background:rgba(250,248,243,.85);
+  backdrop-filter:blur(8px);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:border-color .2s;
+}
+.music-btn:hover{border-color:var(--m-rose);}
+.bars{display:flex;gap:2.5px;align-items:flex-end;height:14px;}
+.bar{
+  width:2.5px;border-radius:1px;
+  background:var(--text-soft);
+  animation:barD steps(4,end) .7s infinite;
+}
+.bar:nth-child(1){height:7px;animation-delay:0s;}
+.bar:nth-child(2){height:12px;animation-delay:.18s;}
+.bar:nth-child(3){height:5px;animation-delay:.09s;}
+.bar:nth-child(4){height:10px;animation-delay:.27s;}
+@keyframes barD{
+  0%{transform:scaleY(1);}25%{transform:scaleY(.3);}
+  50%{transform:scaleY(.8);}75%{transform:scaleY(.2);}
+}
+.music-btn.muted .bar{animation:none;transform:scaleY(.25);opacity:.3;}
+
+/* ── CANDLE INSERT ANIMATION ── */
+@keyframes candleIn{
+  0%{transform:translateY(-28px);opacity:0;}
+  60%{transform:translateY(3px);opacity:1;}
+  80%{transform:translateY(-1px);}
+  100%{transform:translateY(0);opacity:1;}
+}
+.candle-in{animation:candleIn .55s cubic-bezier(.34,1.56,.64,1) both;}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px);}to{opacity:1;transform:translateY(0);}}
+</style>
+</head>
+<body>
+
+<!-- color blobs -->
+<div class="blob blob1"></div>
+<div class="blob blob2"></div>
+<div class="blob blob3"></div>
+
+<!-- music -->
+<button class="music-btn" id="musicBtn">
+  <div class="bars"><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div></div>
+</button>
+
+<!-- HEADER -->
+<header>
+  <p class="eyebrow">A birthday celebration</p>
+  <p class="header-line">今天我们之所以相聚在这里，是为了庆祝</p>
+  <span class="name-display">小羊</span>
+  <div class="rule"></div>
+  <p class="header-line" style="font-size:.82rem;letter-spacing:.18em;">的生日</p>
+</header>
+
+<!-- STAGE -->
+<div class="stage">
+
+  <div class="danmaku-track" id="danmakuTrack"></div>
+
+  <div class="cake-wrap">
+    <!-- THE CAKE — black line-art illustration style -->
+    <div class="cake-canvas" id="cakeCanvas">
+      <svg id="cakeSvg" viewBox="0 0 300 340" width="300" height="340"
+           xmlns="http://www.w3.org/2000/svg" style="overflow:visible">
+        <defs>
+          <!-- fills for each tier (morandi light) -->
+          <linearGradient id="t1fill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#F8EEF0"/>
+            <stop offset="100%" stop-color="#F2DDE2"/>
+          </linearGradient>
+          <linearGradient id="t2fill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#EEF4EE"/>
+            <stop offset="100%" stop-color="#D8ECD8"/>
+          </linearGradient>
+          <linearGradient id="t3fill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#EEF3F8"/>
+            <stop offset="100%" stop-color="#D8E8F4"/>
+          </linearGradient>
+          <!-- plate fill -->
+          <linearGradient id="platefill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#F5F0E8"/>
+            <stop offset="100%" stop-color="#EDE5D8"/>
+          </linearGradient>
+          <!-- cream fill -->
+          <linearGradient id="creamfill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#FFFDF8"/>
+            <stop offset="100%" stop-color="#F5EDDC"/>
+          </linearGradient>
+          <!-- candle fills per digit -->
+          <linearGradient id="cd0" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#F2B8BC"/><stop offset="100%" stop-color="#E8A0A6"/></linearGradient>
+          <linearGradient id="cd1" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#F5CEAD"/><stop offset="100%" stop-color="#ECBC96"/></linearGradient>
+          <linearGradient id="cd2" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#F5E6A3"/><stop offset="100%" stop-color="#ECDA88"/></linearGradient>
+          <linearGradient id="cd3" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#BDD9C0"/><stop offset="100%" stop-color="#A6CCA8"/></linearGradient>
+          <linearGradient id="cd4" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#B8D8E8"/><stop offset="100%" stop-color="#9ECADC"/></linearGradient>
+          <linearGradient id="cd5" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#D4C4E8"/><stop offset="100%" stop-color="#C0AEDC"/></linearGradient>
+          <linearGradient id="cd6" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#E8C8D4"/><stop offset="100%" stop-color="#DCB0C0"/></linearGradient>
+          <linearGradient id="cd7" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#C0E4DC"/><stop offset="100%" stop-color="#A8D8CE"/></linearGradient>
+          <linearGradient id="cd8" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#F8D4B0"/><stop offset="100%" stop-color="#F0C298"/></linearGradient>
+          <linearGradient id="cd9" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#DCCCE8"/><stop offset="100%" stop-color="#C8B4D8"/></linearGradient>
+
+          <filter id="cakeDrop" x="-20%" y="-10%" width="140%" height="140%">
+            <feDropShadow dx="0" dy="6" stdDeviation="12" flood-color="#1A1A1A" flood-opacity=".08"/>
+          </filter>
+        </defs>
+
+        <!-- CAKE GROUP (rotates/bobs) -->
+        <g class="cake-main" id="cakeMain" filter="url(#cakeDrop)">
+
+          <!-- ── PLATE ── -->
+          <ellipse cx="150" cy="278" rx="108" ry="12" fill="url(#platefill)" stroke="#1A1A1A" stroke-width="var(--ink-thin)"/>
+          <!-- plate rim detail lines -->
+          <path d="M57,278 Q150,268 243,278" fill="none" stroke="#1A1A1A" stroke-width=".8" opacity=".25"/>
+
+          <!-- ── BOTTOM TIER ── -->
+          <!-- back ellipse -->
+          <ellipse cx="150" cy="212" rx="95" ry="10" fill="#EDD8DC" stroke="#1A1A1A" stroke-width="var(--ink-thin)"/>
+          <!-- body -->
+          <rect x="55" y="212" width="190" height="66" rx="0" fill="url(#t1fill)"/>
+          <!-- side round caps for rect to look like cylinder -->
+          <ellipse cx="55"  cy="245" rx="0" ry="33" fill="url(#t1fill)"/>
+          <ellipse cx="245" cy="245" rx="0" ry="33" fill="url(#t1fill)"/>
+          <!-- outline: two verticals + bottom arc -->
+          <line x1="55"  y1="212" x2="55"  y2="278" stroke="#1A1A1A" stroke-width="var(--ink-thin)"/>
+          <line x1="245" y1="212" x2="245" y2="278" stroke="#1A1A1A" stroke-width="var(--ink-thin)"/>
+          <path d="M55,278 Q150,290 245,278" fill="none" stroke="#1A1A1A" stroke-width="var(--ink-thin)"/>
+          <!-- top ellipse (front) -->
+          <ellipse cx="150" cy="212" rx="95" ry="10" fill="#F8EEF0" stroke="#1A1A1A" stroke-width="var(--ink-thin)"/>
+
+          <!-- cream drips on bottom tier — cute blob shapes -->
+          <path d="M78,212 Q82,224 78,232 Q74,224 78,212Z" fill="white" stroke="#1A1A1A" stroke-width=".9" stroke-linejoin="round"/>
+          <path d="M104,212 Q108,221 104,228 Q100,221 104,212Z" fill="white" stroke="#1A1A1A" stroke-width=".9" stroke-linejoin="round"/>
+          <path d="M132,212 Q136,225 132,233 Q128,225 132,212Z" fill="white" stroke="#1A1A1A" stroke-width=".9" stroke-linejoin="round"/>
+          <path d="M160,212 Q164,222 160,229 Q156,222 160,212Z" fill="white" stroke="#1A1A1A" stroke-width=".9" stroke-linejoin="round"/>
+          <path d="M188,212 Q192,224 188,231 Q184,224 188,212Z" fill="white" stroke="#1A1A1A" stroke-width=".9" stroke-linejoin="round"/>
+          <path d="M216,212 Q220,221 216,227 Q212,221 216,212Z" fill="white" stroke="#1A1A1A" stroke-width=".9" stroke-linejoin="round"/>
+
+          <!-- cute dots on bottom tier -->
+          <circle cx="90"  cy="248" r="3.5" fill="none" stroke="#1A1A1A" stroke-width=".9"/>
+          <circle cx="90"  cy="248" r="1.5" fill="#F2B8BC"/>
+          <circle cx="116" cy="242" r="3.5" fill="none" stroke="#1A1A1A" stroke-width=".9"/>
+          <circle cx="116" cy="242" r="1.5" fill="#BDD9C0"/>
+          <circle cx="150" cy="248" r="3.5" fill="none" stroke="#1A1A1A" stroke-width=".9"/>
+          <circle cx="150" cy="248" r="1.5" fill="#B8D8E8"/>
+          <circle cx="184" cy="242" r="3.5" fill="none" stroke="#1A1A1A" stroke-width=".9"/>
+          <circle cx="184" cy="242" r="1.5" fill="#F5E6A3"/>
+          <circle cx="210" cy="248" r="3.5" fill="none" stroke="#1A1A1A" stroke-width=".9"/>
+          <circle cx="210" cy="248" r="1.5" fill="#D4C4E8"/>
+
+          <!-- ── MIDDLE TIER ── -->
+          <ellipse cx="150" cy="160" rx="72" ry="8.5" fill="#D8ECD8" stroke="#1A1A1A" stroke-width="var(--ink-thin)"/>
+          <rect x="78" y="160" width="144" height="54" fill="url(#t2fill)"/>
+          <line x1="78"  y1="160" x2="78"  y2="214" stroke="#1A1A1A" stroke-width="var(--ink-thin)"/>
+          <line x1="222" y1="160" x2="222" y2="214" stroke="#1A1A1A" stroke-width="var(--ink-thin)"/>
+          <path d="M78,214 Q150,224 222,214" fill="none" stroke="#1A1A1A" stroke-width="var(--ink-thin)"/>
+          <ellipse cx="150" cy="160" rx="72" ry="8.5" fill="#EEF4EE" stroke="#1A1A1A" stroke-width="var(--ink-thin)"/>
+
+          <!-- drips mid -->
+          <path d="M97,160 Q100,170 97,177 Q94,170 97,160Z" fill="white" stroke="#1A1A1A" stroke-width=".9" stroke-linejoin="round"/>
+          <path d="M120,160 Q123,168 120,175 Q117,168 120,160Z" fill="white" stroke="#1A1A1A" stroke-width=".9" stroke-linejoin="round"/>
+          <path d="M148,160 Q151,170 148,177 Q145,170 148,160Z" fill="white" stroke="#1A1A1A" stroke-width=".9" stroke-linejoin="round"/>
+          <path d="M176,160 Q179,168 176,175 Q173,168 176,160Z" fill="white" stroke="#1A1A1A" stroke-width=".9" stroke-linejoin="round"/>
+          <path d="M200,160 Q203,169 200,176 Q197,169 200,160Z" fill="white" stroke="#1A1A1A" stroke-width=".9" stroke-linejoin="round"/>
+
+          <!-- mid dots + small bow -->
+          <circle cx="108" cy="188" r="3.5" fill="none" stroke="#1A1A1A" stroke-width=".9"/>
+          <circle cx="108" cy="188" r="1.5" fill="#F5CEAD"/>
+          <circle cx="150" cy="184" r="3.5" fill="none" stroke="#1A1A1A" stroke-width=".9"/>
+          <circle cx="150" cy="184" r="1.5" fill="#F2B8BC"/>
+          <circle cx="192" cy="188" r="3.5" fill="none" stroke="#1A1A1A" stroke-width=".9"/>
+          <circle cx="192" cy="188" r="1.5" fill="#C0E4DC"/>
+
+          <!-- small star on mid tier -->
+          <path d="M150,168 L151.5,172.5 L156,172.5 L152.5,175.2 L153.8,179.5 L150,177 L146.2,179.5 L147.5,175.2 L144,172.5 L148.5,172.5Z"
+                fill="none" stroke="#1A1A1A" stroke-width=".8" stroke-linejoin="round" opacity=".5"/>
+
+          <!-- ── TOP TIER ── -->
+          <ellipse cx="150" cy="118" rx="50" ry="7.5" fill="#D8E8F4" stroke="#1A1A1A" stroke-width="var(--ink-thin)"/>
+          <rect x="100" y="118" width="100" height="44" fill="url(#t3fill)"/>
+          <line x1="100" y1="118" x2="100" y2="162" stroke="#1A1A1A" stroke-width="var(--ink-thin)"/>
+          <line x1="200" y1="118" x2="200" y2="162" stroke="#1A1A1A" stroke-width="var(--ink-thin)"/>
+          <path d="M100,162 Q150,170 200,162" fill="none" stroke="#1A1A1A" stroke-width="var(--ink-thin)"/>
+          <ellipse cx="150" cy="118" rx="50" ry="7.5" fill="#EEF3F8" stroke="#1A1A1A" stroke-width="var(--ink-thin)"/>
+
+          <!-- drips top -->
+          <path d="M114,118 Q117,127 114,133 Q111,127 114,118Z" fill="white" stroke="#1A1A1A" stroke-width=".9" stroke-linejoin="round"/>
+          <path d="M136,118 Q139,126 136,132 Q133,126 136,118Z" fill="white" stroke="#1A1A1A" stroke-width=".9" stroke-linejoin="round"/>
+          <path d="M162,118 Q165,125 162,131 Q159,125 162,118Z" fill="white" stroke="#1A1A1A" stroke-width=".9" stroke-linejoin="round"/>
+          <path d="M184,118 Q187,126 184,132 Q181,126 184,118Z" fill="white" stroke="#1A1A1A" stroke-width=".9" stroke-linejoin="round"/>
+
+          <!-- tiny hearts on top tier -->
+          <path d="M130,144 C130,141 126,140 126,144 C126,148 130,150 130,150 C130,150 134,148 134,144 C134,140 130,141 130,144Z"
+                fill="none" stroke="#1A1A1A" stroke-width=".85" stroke-linejoin="round"/>
+          <path d="M170,144 C170,141 166,140 166,144 C166,148 170,150 170,150 C170,150 174,148 174,144 C174,140 170,141 170,144Z"
+                fill="none" stroke="#1A1A1A" stroke-width=".85" stroke-linejoin="round"/>
+
+          <!-- ── CREAM TOP ── -->
+          <!-- layered swirl as stacked arcs (cute soft-serve look) -->
+          <ellipse cx="150" cy="112" rx="38" ry="11" fill="url(#creamfill)" stroke="#1A1A1A" stroke-width="var(--ink-thin)"/>
+          <ellipse cx="150" cy="104" rx="29" ry="9"  fill="url(#creamfill)" stroke="#1A1A1A" stroke-width="var(--ink-thin)"/>
+          <ellipse cx="150" cy="97"  rx="21" ry="7.5" fill="url(#creamfill)" stroke="#1A1A1A" stroke-width="var(--ink-thin)"/>
+          <ellipse cx="150" cy="91"  rx="14" ry="6"  fill="url(#creamfill)" stroke="#1A1A1A" stroke-width="var(--ink-thin)"/>
+          <ellipse cx="150" cy="86"  rx="8"  ry="4.5" fill="url(#creamfill)" stroke="#1A1A1A" stroke-width="var(--ink-thin)"/>
+          <!-- tiny berry on top -->
+          <circle cx="150" cy="81" r="4" fill="#F2B8BC" stroke="#1A1A1A" stroke-width="var(--ink-thin)"/>
+          <path d="M150,77 Q152,74 150,73 Q148,74 150,77Z" fill="#BDD9C0" stroke="#1A1A1A" stroke-width=".7"/>
+
+          <!-- ── CANDLE 1 ── -->
+          <g id="c1g" style="display:none">
+            <!-- body -->
+            <rect id="c1body" x="120" y="62" width="18" height="42" rx="8" fill="url(#cd0)" stroke="#1A1A1A" stroke-width="var(--ink-thin)"/>
+            <!-- highlight stripe -->
+            <rect x="123" y="66" width="4" height="22" rx="2" fill="white" opacity=".35"/>
+            <!-- cute stripe ring -->
+            <line x1="120" y1="82" x2="138" y2="82" stroke="#1A1A1A" stroke-width=".7" opacity=".3"/>
+            <line x1="120" y1="90" x2="138" y2="90" stroke="#1A1A1A" stroke-width=".7" opacity=".2"/>
+            <!-- digit -->
+            <text id="c1digit" x="129" y="79"
+                  font-family="'Cormorant Garamond',serif" font-style="italic"
+                  font-size="16" fill="#1A1A1A" text-anchor="middle" dominant-baseline="middle"
+                  opacity=".85">0</text>
+            <!-- wick -->
+            <line x1="129" y1="62" x2="129" y2="56" stroke="#6B5040" stroke-width="1.5" stroke-linecap="round"/>
+            <!-- flame -->
+            <g class="flame-g" id="fl1" style="display:none">
+              <!-- outer warm glow -->
+              <ellipse cx="129" cy="49" rx="8" ry="11" fill="#FFF0C0" opacity=".45"/>
+              <!-- main flame shape -->
+              <path d="M129,56 C124,49 123,42 129,36 C135,42 134,49 129,56Z"
+                    fill="#F5D860" stroke="#1A1A1A" stroke-width=".9" stroke-linejoin="round"/>
+              <!-- inner core -->
+              <path d="M129,56 C126,51 126,46 129,41 C132,46 132,51 129,56Z"
+                    fill="#FFF0A0" opacity=".85"/>
+              <ellipse cx="129" cy="43" rx="2" ry="3" fill="white" opacity=".6"/>
+            </g>
+            <!-- smoke -->
+            <g class="smoke-g" id="sm1" style="display:none">
+              <ellipse cx="129" cy="54" rx="3" ry="5" fill="#C0B8B0" opacity=".4"/>
+              <ellipse cx="131" cy="46" rx="2.5" ry="4" fill="#C0B8B0" opacity=".3"/>
+              <ellipse cx="128" cy="39" rx="2" ry="3" fill="#C0B8B0" opacity=".18"/>
+            </g>
+          </g>
+
+          <!-- ── CANDLE 2 ── -->
+          <g id="c2g" style="display:none">
+            <rect id="c2body" x="162" y="62" width="18" height="42" rx="8" fill="url(#cd0)" stroke="#1A1A1A" stroke-width="var(--ink-thin)"/>
+            <rect x="165" y="66" width="4" height="22" rx="2" fill="white" opacity=".35"/>
+            <line x1="162" y1="82" x2="180" y2="82" stroke="#1A1A1A" stroke-width=".7" opacity=".3"/>
+            <line x1="162" y1="90" x2="180" y2="90" stroke="#1A1A1A" stroke-width=".7" opacity=".2"/>
+            <text id="c2digit" x="171" y="79"
+                  font-family="'Cormorant Garamond',serif" font-style="italic"
+                  font-size="16" fill="#1A1A1A" text-anchor="middle" dominant-baseline="middle"
+                  opacity=".85">0</text>
+            <line x1="171" y1="62" x2="171" y2="56" stroke="#6B5040" stroke-width="1.5" stroke-linecap="round"/>
+            <g class="flame-g" id="fl2" style="display:none">
+              <ellipse cx="171" cy="49" rx="8" ry="11" fill="#FFF0C0" opacity=".45"/>
+              <path d="M171,56 C166,49 165,42 171,36 C177,42 176,49 171,56Z"
+                    fill="#F5D860" stroke="#1A1A1A" stroke-width=".9" stroke-linejoin="round"/>
+              <path d="M171,56 C168,51 168,46 171,41 C174,46 174,51 171,56Z"
+                    fill="#FFF0A0" opacity=".85"/>
+              <ellipse cx="171" cy="43" rx="2" ry="3" fill="white" opacity=".6"/>
+            </g>
+            <g class="smoke-g" id="sm2" style="display:none">
+              <ellipse cx="171" cy="54" rx="3" ry="5" fill="#C0B8B0" opacity=".4"/>
+              <ellipse cx="173" cy="46" rx="2.5" ry="4" fill="#C0B8B0" opacity=".3"/>
+              <ellipse cx="170" cy="39" rx="2" ry="3" fill="#C0B8B0" opacity=".18"/>
+            </g>
+          </g>
+
+        </g><!-- /cake-main -->
+      </svg>
+    </div>
+
+    <p class="hint">drag to rotate</p>
+
+    <div class="prog">
+      <div class="pd active" id="pd1"></div><div class="pl" id="pl1"></div>
+      <div class="pd" id="pd2"></div><div class="pl" id="pl2"></div>
+      <div class="pd" id="pd3"></div><div class="pl" id="pl3"></div>
+      <div class="pd" id="pd4"></div>
+    </div>
+  </div>
+
+  <!-- Panel -->
+  <div class="panel" id="candlePanel">
+    <p class="panel-lbl">选择两根数字蜡烛</p>
+    <div class="digit-row">
+      <div class="digit-col">
+        <span class="col-lbl">第一根</span>
+        <div class="dg-grid" id="dg1"></div>
+      </div>
+      <div class="digit-col">
+        <span class="col-lbl">第二根</span>
+        <div class="dg-grid" id="dg2"></div>
+      </div>
+    </div>
+    <button class="act-btn" id="insertBtn" disabled>插上蜡烛</button>
+  </div>
+
+</div><!-- /stage -->
+
+<!-- Messages -->
+<section class="msg-section">
+  <p class="sec-lbl">留言给小羊</p>
+  <div class="msg-form">
+    <input class="msg-name" id="msgName" placeholder="你的名字" maxlength="20"/>
+    <textarea class="msg-txt" id="msgTxt" placeholder="写下对小羊的祝福" maxlength="100"></textarea>
+    <button class="msg-send" id="msgSend">送出祝福</button>
+  </div>
+  <div class="msg-list" id="msgList"></div>
+</section>
+
+<!-- OVERLAYS -->
+<div class="overlay hidden" id="ovLight">
+  <div class="modal">
+    <div class="modal-icon">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C4939A" stroke-width="1.4" stroke-linecap="round">
+        <path d="M12 2c0 0-4 4.5-4 8a4 4 0 008 0C16 6.5 12 2 12 2z"/>
+        <line x1="12" y1="14" x2="12" y2="20"/>
+        <line x1="8" y1="22" x2="16" y2="22"/>
+      </svg>
+    </div>
+    <p class="modal-title">蜡烛已就位</p>
+    <div class="modal-rule"></div>
+    <p class="modal-body">两根数字蜡烛安静地<br>立在蛋糕上了<br>点燃它们吧</p>
+    <button class="modal-btn" id="btnLight">点燃蜡烛</button>
+  </div>
+</div>
+
+<div class="overlay hidden" id="ovWish">
+  <div class="modal">
+    <div class="modal-icon">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#A8B5A2" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/>
+      </svg>
+    </div>
+    <p class="modal-title">许下心愿</p>
+    <div class="modal-rule"></div>
+    <p class="modal-body">烛光摇曳<br>闭上眼睛<br>悄悄许下一个愿望</p>
+    <textarea class="modal-input" id="wishTxt" rows="3" placeholder="偷偷写在这里也可以..."></textarea>
+    <button class="modal-btn" id="btnWished">愿望许好了</button>
+  </div>
+</div>
+
+<div class="overlay hidden" id="ovBlow">
+  <div class="modal">
+    <div class="blow-dots">
+      <div class="bdot"></div><div class="bdot"></div><div class="bdot"></div>
+    </div>
+    <p class="modal-title">生日快乐</p>
+    <div class="modal-rule"></div>
+    <p class="modal-body" style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.05rem;line-height:2.3;letter-spacing:.08em;">
+      祝你生日快乐<br>祝你生日快乐<br>祝小羊生日快乐<br>祝你生日快乐
+    </p>
+    <button class="modal-btn" id="btnBlow" style="margin-top:6px;">吹灭蜡烛</button>
+  </div>
+</div>
+
+<div class="overlay hidden" id="ovCelebrate">
+  <div class="modal">
+    <div class="cel-ring">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#C4939A" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/>
+      </svg>
+    </div>
+    <p class="modal-title">生日快乐，小羊</p>
+    <div class="modal-rule"></div>
+    <p class="modal-body">愿你被温柔以待<br>每一天都是值得庆祝的一天</p>
+    <button class="modal-btn" id="btnDone">谢谢大家</button>
+  </div>
+</div>
+
+<div class="conf-wrap hidden" id="confWrap"></div>
+
+<script>
+// ── FLOATING DOTS ──
+;(function(){
+  const cs=['#F2B8BC','#BDD9C0','#B8D8E8','#F5E6A3','#D4C4E8','#F5CEAD','#C0E4DC'];
+  for(let i=0;i<10;i++){
+    const d=document.createElement('div');
+    d.className='fdot';
+    const sz=3+Math.random()*5;
+    d.style.cssText=`width:${sz}px;height:${sz}px;left:${Math.random()*100}%;background:${cs[i%cs.length]};animation-duration:${14+Math.random()*18}s;animation-delay:${-Math.random()*24}s;`;
+    document.body.appendChild(d);
+  }
+})();
+
+// ── CAKE ROTATION ──
+const cakeCanvas=document.getElementById('cakeCanvas');
+const cakeMain=document.getElementById('cakeMain');
+let drag=false,lx=0,rotY=0;
+function applyRot(){
+  const a=(rotY%360+360)%360;
+  const sx=Math.cos(a*Math.PI/180);
+  cakeMain.style.transform=`scaleX(${sx.toFixed(4)})`;
+  cakeMain.style.filter=`brightness(${(0.78+0.22*Math.abs(sx)).toFixed(3)})`;
+}
+cakeCanvas.addEventListener('mousedown',e=>{drag=true;lx=e.clientX;cakeCanvas.style.cursor='grabbing';});
+cakeCanvas.addEventListener('touchstart',e=>{drag=true;lx=e.touches[0].clientX;},{passive:true});
+document.addEventListener('mousemove',e=>{if(!drag)return;rotY+=(e.clientX-lx)*.6;lx=e.clientX;applyRot();});
+document.addEventListener('touchmove',e=>{if(!drag)return;rotY+=(e.touches[0].clientX-lx)*.6;lx=e.touches[0].clientX;applyRot();},{passive:true});
+document.addEventListener('mouseup',()=>{drag=false;cakeCanvas.style.cursor='ew-resize';});
+document.addEventListener('touchend',()=>drag=false);
+
+// ── DIGIT SELECTORS ──
+let s1=null,s2=null;
+function buildGrid(id,col){
+  const el=document.getElementById(id);
+  for(let d=0;d<=9;d++){
+    const b=document.createElement('button');
+    b.className='dg-btn';b.textContent=d;
+    b.addEventListener('click',()=>{
+      el.querySelectorAll('.dg-btn').forEach(x=>x.classList.remove('sel'));
+      b.classList.add('sel');
+      if(col===1)s1=d;else s2=d;
+      document.getElementById('insertBtn').disabled=(s1===null||s2===null);
+    });
+    el.appendChild(b);
+  }
+}
+buildGrid('dg1',1);buildGrid('dg2',2);
+
+// ── INSERT ──
+document.getElementById('insertBtn').addEventListener('click',()=>{
+  // candle 1
+  document.getElementById('c1digit').textContent=s1;
+  document.getElementById('c1body').setAttribute('fill',`url(#cd${s1})`);
+  const c1=document.getElementById('c1g');
+  c1.style.display='';c1.classList.add('candle-in');
+  // candle 2
+  document.getElementById('c2digit').textContent=s2;
+  document.getElementById('c2body').setAttribute('fill',`url(#cd${s2})`);
+  const c2=document.getElementById('c2g');
+  setTimeout(()=>{c2.style.display='';c2.classList.add('candle-in');},200);
+  document.getElementById('candlePanel').style.display='none';
+  setProg(2);
+  setTimeout(()=>show('ovLight'),750);
+});
+
+// ── LIGHT ──
+document.getElementById('btnLight').addEventListener('click',()=>{
+  hide('ovLight');
+  document.getElementById('fl1').style.display='';
+  document.getElementById('fl2').style.display='';
+  setProg(3);
+  setTimeout(()=>show('ovWish'),450);
+});
+
+// ── WISH ──
+document.getElementById('btnWished').addEventListener('click',()=>{
+  hide('ovWish');setProg(4);
+  setTimeout(()=>show('ovBlow'),400);
+});
+
+// ── BLOW ──
+document.getElementById('btnBlow').addEventListener('click',()=>{
+  hide('ovBlow');
+  document.getElementById('fl1').style.display='none';
+  document.getElementById('fl2').style.display='none';
+  const sm1=document.getElementById('sm1'),sm2=document.getElementById('sm2');
+  sm1.style.display='';sm2.style.display='';
+  setTimeout(()=>{sm1.style.display='none';sm2.style.display='none';},1700);
+  launchConfetti();
+  setTimeout(()=>show('ovCelebrate'),650);
+  setTimeout(()=>startDanmaku(),1300);
+});
+
+// ── DONE ──
+document.getElementById('btnDone').addEventListener('click',()=>{
+  hide('ovCelebrate');
+  setTimeout(()=>document.getElementById('confWrap').classList.add('hidden'),2800);
+});
+
+// ── PROGRESS ──
+function setProg(n){
+  for(let i=1;i<=4;i++){
+    const d=document.getElementById('pd'+i);
+    d.classList.remove('active','done');
+    if(i<n)d.classList.add('done');
+    else if(i===n)d.classList.add('active');
+  }
+  for(let i=1;i<=3;i++)
+    document.getElementById('pl'+i).classList.toggle('done',i<n);
+}
+function show(id){document.getElementById(id).classList.remove('hidden');}
+function hide(id){document.getElementById(id).classList.add('hidden');}
+
+// ── CONFETTI ──
+function launchConfetti(){
+  const w=document.getElementById('confWrap');
+  w.classList.remove('hidden');w.innerHTML='';
+  const pal=['#F2B8BC','#BDD9C0','#B8D8E8','#F5E6A3','#D4C4E8','#F5CEAD','#C0E4DC','#F8D4B0','#DCCCE8','#FFFFFF'];
+  for(let i=0;i<75;i++){
+    const p=document.createElement('div');
+    p.className='cp';
+    const sw=4+Math.random()*9,sh=sw*(.3+Math.random()*.9);
+    const col=pal[Math.floor(Math.random()*pal.length)];
+    p.style.cssText=`left:${Math.random()*100}%;width:${sw}px;height:${sh}px;background:${col};border-radius:${Math.random()>.4?'50%':'3px'};animation-duration:${1.6+Math.random()*2.4}s;animation-delay:${Math.random()*.8}s;`;
+    w.appendChild(p);
+  }
+}
+
+// ── MESSAGES ──
+let msgs=[];
+try{msgs=JSON.parse(localStorage.getItem('xy2_msgs')||'[]');}catch(e){}
+renderMsgs();
+
+document.getElementById('msgSend').addEventListener('click',()=>{
+  const n=document.getElementById('msgName').value.trim();
+  const t=document.getElementById('msgTxt').value.trim();
+  if(!t)return;
+  msgs.unshift({name:n||'匿名',text:t,ts:Date.now()});
+  try{localStorage.setItem('xy2_msgs',JSON.stringify(msgs.slice(0,50)));}catch(e){}
+  renderMsgs();
+  document.getElementById('msgTxt').value='';
+  const btn=document.getElementById('msgSend');
+  btn.textContent='已送出';
+  setTimeout(()=>btn.textContent='送出祝福',1500);
+});
+
+function renderMsgs(){
+  const list=document.getElementById('msgList');list.innerHTML='';
+  msgs.slice(0,20).forEach(m=>{
+    const d=document.createElement('div');d.className='msg-card';
+    d.innerHTML=`<div class="msg-card-name">${esc(m.name)}</div><div class="msg-card-body">${esc(m.text)}</div>`;
+    list.appendChild(d);
+  });
+}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+// ── DANMAKU ──
+function startDanmaku(){
+  if(!msgs.length)return;
+  const track=document.getElementById('danmakuTrack');
+  let idx=0;
+  const shoot=()=>{
+    const m=msgs[idx%msgs.length];idx++;
+    const pill=document.createElement('div');pill.className='d-pill';
+    pill.textContent=(m.name&&m.name!=='匿名'?m.name+' · ':'')+m.text;
+    const dur=7+Math.random()*5;
+    pill.style.cssText=`top:${8+Math.random()*55}%;animation-duration:${dur}s;`;
+    track.appendChild(pill);
+    pill.addEventListener('animationend',()=>pill.remove());
+  };
+  shoot();setInterval(shoot,3200);
+}
+
+// ── MUSIC (Web Audio birthday tune) ──
+const musicBtn=document.getElementById('musicBtn');
+let actx=null,playing=false,loopT=null;
+const notes=[
+  [261.63,0,.28],[261.63,.32,.14],[293.66,.5,.46],[261.63,1,.46],
+  [349.23,1.5,.46],[329.63,2,.95],
+  [261.63,3.05,.28],[261.63,3.37,.14],[293.66,3.55,.46],[261.63,4.05,.46],
+  [392,4.55,.46],[349.23,5.05,.95],
+  [261.63,6.1,.28],[261.63,6.42,.14],[523.25,6.6,.46],[440,7.1,.46],
+  [349.23,7.6,.28],[329.63,7.92,.28],[293.66,8.24,.92],
+  [466.16,9.2,.28],[466.16,9.52,.14],[440,9.7,.46],[349.23,10.2,.46],
+  [392,10.7,.46],[349.23,11.2,1.1]
+];
+const SDUR=12.5;
+function ensureCtx(){
+  if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();
+  if(actx.state==='suspended')actx.resume();
+}
+function playNote(f,t,d){
+  const o=actx.createOscillator(),g=actx.createGain();
+  o.connect(g);g.connect(actx.destination);
+  o.type='triangle';o.frequency.value=f;
+  const now=actx.currentTime;
+  g.gain.setValueAtTime(0,now+t);
+  g.gain.linearRampToValueAtTime(.11,now+t+.04);
+  g.gain.setValueAtTime(.11,now+t+d-.04);
+  g.gain.linearRampToValueAtTime(0,now+t+d);
+  o.start(now+t);o.stop(now+t+d+.05);
+}
+function playSong(){notes.forEach(([f,t,d])=>playNote(f,t,d));}
+function startMusic(){
+  ensureCtx();playSong();playing=true;
+  loopT=setTimeout(function lp(){if(!playing)return;playSong();loopT=setTimeout(lp,SDUR*1000);},SDUR*1000-80);
+}
+function stopMusic(){
+  playing=false;if(loopT)clearTimeout(loopT);if(actx)actx.suspend();
+}
+musicBtn.addEventListener('click',()=>{
+  if(playing){stopMusic();musicBtn.classList.add('muted');}
+  else{musicBtn.classList.remove('muted');startMusic();}
+});
+document.addEventListener('click',function fp(){if(!playing)startMusic();document.removeEventListener('click',fp);},{once:true});
+</script>
+</body>
+</html>
